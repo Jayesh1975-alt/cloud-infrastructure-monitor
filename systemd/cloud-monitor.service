@@ -1,0 +1,11 @@
+[Unit]
+Description=Cloud Infrastructure Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/opt/cloud-infrastructure-monitor/scripts/monitor.sh
+UMask=0027
