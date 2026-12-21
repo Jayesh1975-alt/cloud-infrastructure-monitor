@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Cloud Infrastructure Monitor every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=15s
+Unit=cloud-monitor.service
+
+[Install]
+WantedBy=timers.target
