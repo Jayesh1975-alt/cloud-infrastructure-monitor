@@ -168,17 +168,7 @@ The recovery test was performed by deliberately stopping Nginx on the local Ubun
 - The monitor only restarts the configured service when systemd reports it inactive. It does not restart a service merely because a CPU or memory threshold is crossed.
 - This is a learning project, not a production monitoring or incident-management platform.
 
-## Roadmap
 
-- [x] Linux resource checks using Bash
-- [x] Nginx service and HTTP health checks
-- [x] Controlled service restart attempt
-- [x] Timestamped logging
-- [x] systemd timer-based execution
-- [ ] Add repeatable test evidence and sample incident logs
-- [ ] Deploy on an AWS EC2 test instance
-- [ ] Add CloudWatch metrics and alarms
-- [ ] Document AWS cost controls and teardown
 
 ## Author
 
