@@ -1,0 +1,14 @@
+# Logs and runtime output
+*.log
+logs/
+
+# Secrets and private keys
+.env
+*.pem
+*.key
+.aws/
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
