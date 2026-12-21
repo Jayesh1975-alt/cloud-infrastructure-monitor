@@ -2,7 +2,7 @@
 
 A hands-on Linux infrastructure project that checks server health, monitors an Nginx service, records results, and attempts controlled recovery when Nginx is unavailable.
 
-> **Project status:** Initial Linux implementation. AWS EC2 deployment, CloudWatch integration, alerting, and test evidence are future milestones—not completed features.
+> **Project status: Linux implementation completed and tested on Ubuntu. CPU, memory and disk monitoring, Nginx health checks, automated service recovery, timestamped logging, HTTP verification and systemd timer execution have been validated. AWS EC2 and CloudWatch integration remain planned enhancements.
 
 ## What it does
 
@@ -135,7 +135,31 @@ cloud-infrastructure-monitor/
 ├── .gitignore
 └── README.md
 ```
+## Validation Results
 
+The project was tested on Ubuntu Linux.
+
+| Test | Result |
+|---|---|
+| CPU monitoring | Passed |
+| Memory monitoring | Passed |
+| Root disk monitoring | Passed |
+| Nginx service health check | Passed |
+| Nginx failure detection | Passed |
+| Automated Nginx recovery | Passed |
+| HTTP response verification | Passed (`HTTP 200 OK`) |
+| Timestamped logging | Passed |
+| systemd timer | Enabled and active |
+
+### Sample recovery log
+
+```text
+WARNING: nginx is inactive. Attempting restart.
+RECOVERY: nginx restarted and is active.
+HTTP check passed: http://127.0.0.1
+```
+
+The recovery test was performed by deliberately stopping Nginx on the local Ubuntu test machine. The monitoring service detected the failure, restarted Nginx and verified HTTP availability.
 ## Security and operational notes
 
 - The systemd service runs as root because restarting a system service requires elevated privileges.
