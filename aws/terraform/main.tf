@@ -128,9 +128,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "logs" {
     id     = "expire-lab-logs"
     status = "Enabled"
 
-    filter { prefix = "monitor-logs/" }
+    filter {
+      prefix = "monitor-logs/"
+    }
 
-    expiration { days = 30 }
+    expiration {
+      days = 30
+    }
   }
 }
 
@@ -227,8 +231,10 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   evaluation_periods  = 2
   threshold           = 75
   comparison_operator = "GreaterThanOrEqualToThreshold"
+
   dimensions = {
     InstanceId = aws_instance.monitor.id
   }
+
   treat_missing_data = "notBreaching"
 }
