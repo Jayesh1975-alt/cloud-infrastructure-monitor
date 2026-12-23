@@ -104,10 +104,10 @@ sudo journalctl -u amazon-cloudwatch-agent --since "30 minutes ago"
 ### IAM and S3
 
 ```bash
-sudo LOG_BUCKET="$(terraform output -raw s3_log_bucket)" /usr/local/sbin/archive-monitor-logs.sh
+sudo env LOG_BUCKET="<bucket-name-from-local-terraform-output>" /usr/local/sbin/archive-monitor-logs.sh
 ```
 
-Then verify the object appears under the bucket's `monitor-logs/` prefix. The instance role should not have general S3 access; it is scoped to uploading objects under this project's prefix.
+The bootstrap also schedules this upload every 15 minutes. For a manual test, first run `terraform output -raw s3_log_bucket` on your own computer, then pass that bucket name in the command above while connected to EC2. Verify the object appears under the bucket's `monitor-logs/` prefix. The instance role should not have general S3 access; it is scoped to uploading objects under this project's prefix.
 
 ### Recovery test
 
