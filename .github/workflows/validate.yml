@@ -1,0 +1,36 @@
+name: Validate project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Bash syntax
+        run: |
+          find scripts aws/scripts -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+          bash -n install.sh
+          bash -n aws/terraform/bootstrap.sh
+
+      - name: Validate JSON configuration
+        run: python -m json.tool aws/cloudwatch/amazon-cloudwatch-agent.json >/dev/null
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.8.5
+
+      - name: Terraform formatting
+        run: terraform -chdir=aws/terraform fmt -check -recursive
+
+      - name: Terraform initialize
+        run: terraform -chdir=aws/terraform init -backend=false
+
+      - name: Terraform validate
+        run: terraform -chdir=aws/terraform validate
