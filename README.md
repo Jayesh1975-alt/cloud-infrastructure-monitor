@@ -1,177 +1,134 @@
-# Cloud Infrastructure Monitoring & Automated Recovery Lab
+# Cloud Infrastructure Monitoring & Automated Recovery
 
-A hands-on Linux infrastructure project that checks server health, monitors an Nginx service, records results, and attempts controlled recovery when Nginx is unavailable.
+A practical infrastructure-operations portfolio project that starts with a tested Ubuntu/Linux monitoring and Nginx recovery implementation, then extends it with repeatable AWS infrastructure provisioning, CloudWatch observability and S3 log archiving.
 
-> **Project status: Linux implementation completed and tested on Ubuntu. CPU, memory and disk monitoring, Nginx health checks, automated service recovery, timestamped logging, HTTP verification and systemd timer execution have been validated. AWS EC2 and CloudWatch integration remain planned enhancements.
+> **Honest status:** The local Ubuntu/Linux implementation is completed and tested. The AWS Terraform, bootstrap and CloudWatch configuration are prepared in this repository, but AWS deployment and validation are still pending. AWS capabilities must not be presented as completed until the lab has been deployed and evidence has been captured.
 
-## What it does
+## What this project demonstrates
 
-- Collects CPU, memory, and root-filesystem disk usage.
-- Checks whether the configured systemd service (Nginx by default) is active.
-- Checks a local HTTP endpoint with curl.
-- Attempts to restart the monitored service when it is inactive.
-- Writes timestamped events to a log file.
-- Can run periodically through a systemd timer.
+- Linux administration: processes, services, systemd timers, permissions and logs.
+- Bash automation: CPU, memory and disk checks, Nginx health checks and controlled service recovery.
+- Networking: VPC, subnet, internet gateway, route table and security group design (AWS deployment pending).
+- AWS: EC2, IAM instance profile, S3 log archive and CloudWatch metrics/logs/alarms (AWS deployment pending).
+- Infrastructure as Code: Terraform configuration for repeatable lab provisioning.
+- Operations mindset: failure simulation, recovery verification, log analysis and troubleshooting runbooks.
 
 ## Architecture
 
-```text
-systemd timer (every minute)
-          |
-          v
-monitor.service (runs as root)
-          |
-          v
-     monitor.sh
-       |     |
-       |     +--> HTTP check (curl)
-       +--------> health_check.sh
-       |             |
-       |             +--> CPU / memory / disk
-       |
-       +--------> recovery.sh
-                     |
-                     +--> systemctl status
-                     +--> restart if inactive
-                     +--> verify recovery
-          |
-          v
-/var/log/cloud-infrastructure-monitor/monitor.log
+```mermaid
+flowchart TB
+  subgraph AWS["AWS account — planned lab deployment"]
+    VPC[VPC + public subnet + routes]
+    SG[Security group: restricted SSH / HTTP]
+    EC2[Ubuntu EC2 + Nginx]
+    MON[Bash monitor + systemd timer]
+    IAM[IAM instance role]
+    CW[CloudWatch Agent]
+    CWM[CloudWatch metrics + CPU alarm]
+    CWL[CloudWatch Logs]
+    S3[Private S3 log archive]
+    VPC --> EC2
+    SG -. controls traffic .-> EC2
+    EC2 --> MON
+    MON --> CW
+    IAM -. authorizes .-> CW
+    CW --> CWM
+    CW --> CWL
+    MON --> S3
+    IAM -. scoped PutObject .-> S3
+  end
+  LOCAL[Local Ubuntu validation] -->|existing tested implementation| MON
 ```
 
-## Requirements
+## Repository structure
 
-- Ubuntu Linux with systemd
-- Bash
-- curl
-- coreutils, procps, util-linux
-- systemd
-- Nginx for the default service and HTTP check
+```text
+.
+├── config/                         # Linux monitor thresholds and service config
+├── scripts/                        # Bash health checks, recovery and monitoring
+├── systemd/                        # systemd service and timer
+├── install.sh / uninstall.sh       # Linux installation helpers
+├── aws/
+│   ├── README.md                   # AWS deployment, validation and cleanup guide
+│   ├── cloudwatch/
+│   │   └── amazon-cloudwatch-agent.json
+│   ├── scripts/
+│   │   └── archive-monitor-logs.sh
+│   └── terraform/                  # VPC, EC2, IAM, S3, CloudWatch and bootstrap
+├── docs/
+│   └── operations-sql-lab.sql      # Optional SQLite incident-reporting exercise
+└── .github/workflows/              # Automated syntax/config validation
+```
 
-## Quick start
+## Local Linux implementation — tested
 
-Clone the repository:
+### Features
+
+- Collects CPU, memory and root-filesystem disk usage.
+- Checks the Nginx systemd service and a local HTTP endpoint.
+- Attempts a controlled Nginx restart when the service is inactive.
+- Writes timestamped events to `/var/log/cloud-infrastructure-monitor/monitor.log`.
+- Runs periodically using a systemd timer.
+
+### Run locally
+
+Requirements: Ubuntu with systemd, Bash, curl, coreutils, procps and Nginx.
 
 ```bash
 git clone https://github.com/Jayesh1975-alt/cloud-infrastructure-monitor.git
 cd cloud-infrastructure-monitor
-```
-
-Review the configuration before installing:
-
-```bash
-nano config/monitor.conf
-```
-
-Install the project and enable the timer:
-
-```bash
 sudo bash install.sh
-```
-
-Check the timer and service:
-
-```bash
-systemctl status cloud-monitor.timer
+sudo systemctl status cloud-monitor.timer
 sudo systemctl start cloud-monitor.service
-sudo systemctl status cloud-monitor.service
+sudo tail -n 30 /var/log/cloud-infrastructure-monitor/monitor.log
 ```
 
-View logs:
-
-```bash
-sudo tail -f /var/log/cloud-infrastructure-monitor/monitor.log
-```
-
-## Configuration
-
-Edit `config/monitor.conf` before installation.
-
-| Setting | Default | Meaning |
-|---|---:|---|
-| CPU_THRESHOLD | 80 | Alert threshold in percent |
-| MEMORY_THRESHOLD | 85 | Alert threshold in percent |
-| DISK_THRESHOLD | 85 | Alert threshold in percent |
-| SERVICE_NAME | nginx | systemd service to monitor |
-| CHECK_URL | http://127.0.0.1 | Local HTTP endpoint |
-
-Thresholds generate warning log entries; they do not automatically reboot the server or kill processes.
-
-## Test the recovery workflow
-
-On a test machine where it is safe to stop Nginx:
-
-```bash
-sudo systemctl stop nginx
-sudo systemctl start cloud-monitor.service
-sudo systemctl status nginx
-curl -I http://127.0.0.1
-```
-
-Expected result: the monitor detects that Nginx is inactive, attempts to restart it, and records the outcome. Confirm this in the log. Do not run this test on a production server.
-
-Test the HTTP check separately:
-
-```bash
-curl -I http://127.0.0.1
-```
-
-## Project layout
-
-```text
-cloud-infrastructure-monitor/
-├── config/
-│   └── monitor.conf
-├── scripts/
-│   ├── health_check.sh
-│   ├── recovery.sh
-│   ├── monitor.sh
-│   └── system_report.sh
-├── systemd/
-│   ├── cloud-monitor.service
-│   └── cloud-monitor.timer
-├── install.sh
-├── uninstall.sh
-├── .gitignore
-└── README.md
-```
-## Validation Results
-
-The project was tested on Ubuntu Linux.
+### Verified local test evidence
 
 | Test | Result |
 |---|---|
-| CPU monitoring | Passed |
-| Memory monitoring | Passed |
-| Root disk monitoring | Passed |
+| CPU, memory and root-disk monitoring | Passed |
 | Nginx service health check | Passed |
 | Nginx failure detection | Passed |
-| Automated Nginx recovery | Passed |
-| HTTP response verification | Passed (`HTTP 200 OK`) |
+| Automatic Nginx restart | Passed |
+| HTTP response verification | Passed — HTTP 200 OK |
 | Timestamped logging | Passed |
 | systemd timer | Enabled and active |
 
-### Sample recovery log
+The recovery test was performed on the local Ubuntu test machine by stopping Nginx, running the monitor, and verifying that Nginx restarted and returned HTTP 200 OK.
 
-```text
-WARNING: nginx is inactive. Attempting restart.
-RECOVERY: nginx restarted and is active.
-HTTP check passed: http://127.0.0.1
-```
+## AWS extension — prepared, deployment pending
 
-The recovery test was performed by deliberately stopping Nginx on the local Ubuntu test machine. The monitoring service detected the failure, restarted Nginx and verified HTTP availability.
-## Security and operational notes
+The AWS lab is designed to demonstrate:
 
-- The systemd service runs as root because restarting a system service requires elevated privileges.
-- The installer copies the project to `/opt/cloud-infrastructure-monitor` and makes that copy root-owned, so an ordinary user cannot silently modify scripts that execute as root.
-- Review scripts and configuration before running them with sudo.
-- The monitor only restarts the configured service when systemd reports it inactive. It does not restart a service merely because a CPU or memory threshold is crossed.
-- This is a learning project, not a production monitoring or incident-management platform.
+- **VPC/networking:** VPC, public subnet, internet gateway, route table and security group.
+- **EC2/Linux:** Ubuntu instance bootstrapped with Nginx and the existing monitor.
+- **IAM:** EC2 instance role for CloudWatch Agent and narrowly scoped S3 log uploads.
+- **CloudWatch:** CPU/memory/disk metrics, application logs and EC2 CPU alarm.
+- **S3:** private, encrypted bucket for periodic monitor-log archives.
+- **Terraform:** repeatable infrastructure provisioning.
 
+See **[AWS deployment guide](aws/README.md)** before provisioning. It includes prerequisites, commands, validation checks, troubleshooting and cleanup instructions.
 
+## Quality checks
+
+A GitHub Actions workflow checks Bash syntax, CloudWatch JSON syntax and Terraform formatting/validation on pushes and pull requests.
+
+## Security notes
+
+- The Linux systemd monitor runs as root because it must restart a system service. Review scripts before installing.
+- AWS SSH ingress is restricted to the operator-provided CIDR. Do not use `0.0.0.0/0` for SSH.
+- The EC2 instance uses an IAM role; do not store long-lived AWS keys on the server.
+- The S3 archive bucket blocks public access and uses server-side encryption.
+- Configure AWS billing alerts before creating resources. EC2, EBS, public IPv4, CloudWatch and S3 may incur charges.
+- Destroy the lab after testing and verify no billable resources remain.
+
+## Optional SQL exercise
+
+`docs/operations-sql-lab.sql` contains a small SQLite exercise for grouping incidents, identifying unresolved incidents and calculating mean time to recovery. Its sample records are illustrative, not live AWS telemetry.
 
 ## Author
 
 Jayesh Kamble
 
-This repository is a practical learning project focused on Linux administration, service reliability, Bash automation, and cloud infrastructure fundamentals.
+GitHub: [Jayesh1975-alt](https://github.com/Jayesh1975-alt)
