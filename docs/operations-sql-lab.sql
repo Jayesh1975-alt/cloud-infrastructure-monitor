@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS incidents (
     status            TEXT NOT NULL CHECK (status IN ('open', 'recovered'))
 );
 
+DELETE FROM incidents;
+
 INSERT INTO incidents
     (service_name, severity, detected_at_utc, recovered_at_utc, recovery_method, status)
 VALUES
