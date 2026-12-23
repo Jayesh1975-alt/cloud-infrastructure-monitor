@@ -31,7 +31,9 @@ resource "aws_vpc" "lab" {
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  tags = { Name = "${var.project_name}-vpc" }
+  tags = {
+    Name = "${var.project_name}-vpc"
+  }
 }
 
 resource "aws_subnet" "public" {
@@ -40,12 +42,16 @@ resource "aws_subnet" "public" {
   availability_zone       = data.aws_availability_zones.available.names[0]
   map_public_ip_on_launch = true
 
-  tags = { Name = "${var.project_name}-public-subnet" }
+  tags = {
+    Name = "${var.project_name}-public-subnet"
+  }
 }
 
 resource "aws_internet_gateway" "lab" {
   vpc_id = aws_vpc.lab.id
-  tags   = { Name = "${var.project_name}-igw" }
+  tags = {
+    Name = "${var.project_name}-igw"
+  }
 }
 
 resource "aws_route_table" "public" {
@@ -56,7 +62,9 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.lab.id
   }
 
-  tags = { Name = "${var.project_name}-public-rt" }
+  tags = {
+    Name = "${var.project_name}-public-rt"
+  }
 }
 
 resource "aws_route_table_association" "public" {
@@ -93,14 +101,18 @@ resource "aws_security_group" "web" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = { Name = "${var.project_name}-sg" }
+  tags = {
+    Name = "${var.project_name}-sg"
+  }
 }
 
 resource "aws_s3_bucket" "logs" {
   bucket        = "${var.project_name}-${random_id.bucket_suffix.hex}"
   force_destroy = true
 
-  tags = { Name = "${var.project_name}-log-archive" }
+  tags = {
+    Name = "${var.project_name}-log-archive"
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "logs" {
@@ -145,7 +157,9 @@ resource "aws_iam_role" "ec2" {
     Version = "2012-10-17"
     Statement = [{
       Effect = "Allow"
-      Principal = { Service = "ec2.amazonaws.com" }
+      Principal = {
+        Service = "ec2.amazonaws.com"
+      }
       Action = "sts:AssumeRole"
     }]
   })
@@ -218,7 +232,9 @@ resource "aws_instance" "monitor" {
     aws_cloudwatch_log_group.nginx
   ]
 
-  tags = { Name = "${var.project_name}-ubuntu-ec2" }
+  tags = {
+    Name = "${var.project_name}-ubuntu-ec2"
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu_high" {
