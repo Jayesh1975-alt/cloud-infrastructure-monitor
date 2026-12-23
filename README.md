@@ -170,6 +170,12 @@ The recovery test was performed by deliberately stopping Nginx on the local Ubun
 
 
 
+## AWS Extension
+
+The repository now includes an AWS extension guide and a CloudWatch Agent configuration under `aws/`. These files are a deployment starting point, not proof of a completed AWS deployment. The Linux implementation above is the part that has been tested; EC2 deployment, CloudWatch metric delivery, log shipping and alarms must still be configured and validated in an AWS account.
+
+See [`aws/README.md`](aws/README.md) for the deployment checklist and [`aws/cloudwatch/amazon-cloudwatch-agent.json`](aws/cloudwatch/amazon-cloudwatch-agent.json) for the agent configuration.
+
 ## Author
 
 Jayesh Kamble
