@@ -15,8 +15,8 @@ variable "ssh_allowed_cidr" {
   type        = string
 
   validation {
-    condition     = can(cidrnetmask(var.ssh_allowed_cidr)) && var.ssh_allowed_cidr != "0.0.0.0/0"
-    error_message = "Set ssh_allowed_cidr to your own public IPv4 address in /32 CIDR form. SSH open to the world is not allowed."
+    condition     = can(cidrnetmask(var.ssh_allowed_cidr)) && endswith(var.ssh_allowed_cidr, "/32")
+    error_message = "Set ssh_allowed_cidr to your own public IPv4 address with a /32 mask. SSH must not be exposed to a wider CIDR."
   }
 }
 
